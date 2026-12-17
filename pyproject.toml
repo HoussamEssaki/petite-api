@@ -1,0 +1,17 @@
+[project]
+name = "petite-api"
+version = "1.0.0"
+description = "Petite API HTTP sans état, conteneurisée, testée en CI et déployée sur Kubernetes"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+# Rend le package `app` importable que pytest soit lancé en script ou en module.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

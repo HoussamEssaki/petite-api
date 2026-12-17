@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  # ClusterIP : joignable dans le cluster ; en local via port-forward :
+  # kubectl -n petite-api port-forward service/petite-api 8080:80
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: petite-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

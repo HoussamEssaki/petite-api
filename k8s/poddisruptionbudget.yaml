@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  # Pendant les disruptions volontaires (drain de nœud, upgrade du cluster),
+  # au moins un réplica doit rester disponible.
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: petite-api

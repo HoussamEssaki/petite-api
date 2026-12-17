@@ -1,0 +1,16 @@
+# Mises à jour automatiques des dépendances (revues en pull request,
+# donc validées par la CI avant fusion).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,23 @@
+# OPTIONNEL — nécessite un contrôleur Ingress dans le cluster
+# (sur kind : installer ingress-nginx avec son manifeste spécifique).
+# Appliquer manuellement : kubectl apply -f k8s/optional/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: petite-api.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: petite-api
+                port:
+                  number: 80

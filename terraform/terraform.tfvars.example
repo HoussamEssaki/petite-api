@@ -1,0 +1,2 @@
+# Copier en terraform.tfvars pour personnaliser (ce fichier est git-ignoré).
+cluster_name = "petite-api"

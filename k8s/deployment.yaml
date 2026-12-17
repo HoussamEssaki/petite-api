@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  # 2 réplicas interchangeables (API sans état) : le service survit à la
+  # perte d'un pod et aux mises à jour.
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Jamais en dessous de la capacité visée pendant une mise à jour.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: petite-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: petite-api
+    spec:
+      # L'API n'appelle pas l'API Kubernetes : aucun jeton monté.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          # Image locale chargée dans kind/minikube. Pour utiliser celle
+          # publiée par la CI : kubectl -n petite-api set image
+          # deployment/petite-api api=ghcr.io/<owner>/<repo>:latest
+          image: petite-api:local
+          # Indispensable avec une image locale, sinon Kubernetes tente de
+          # la tirer d'un registre et le pod reste en ImagePullBackOff.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: petite-api-config
+          # Laisse le Service retirer le pod avant son arrêt.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          # --- Sondes de santé ---
+          # startup : laisse le temps de démarrer avant que la liveness
+          # puisse tuer le conteneur.
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          # liveness : processus vivant ? Sinon redémarrage du conteneur.
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # readiness : prêt pour le trafic ? Sinon retrait du Service,
+          # sans redémarrage.
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            # Filesystem racine en lecture seule ; /tmp reste inscriptible.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

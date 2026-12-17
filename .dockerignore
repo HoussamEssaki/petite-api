@@ -1,0 +1,6 @@
+# Liste blanche : rien n'entre dans le contexte de build,
+# sauf ce qui est explicitement autorisé ci-dessous.
+*
+!app/
+!requirements.txt
+**/__pycache__

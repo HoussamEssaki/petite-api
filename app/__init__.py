@@ -1,0 +1,1 @@
+"""Petite API — package applicatif."""

@@ -1,0 +1,23 @@
+# Confort local uniquement — la cible de déploiement est Kubernetes.
+# Usage : docker compose up --build   puis http://127.0.0.1:8000/docs
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: petite-api:local
+    container_name: petite-api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: INFO
+    # Même durcissement que les manifestes Kubernetes.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

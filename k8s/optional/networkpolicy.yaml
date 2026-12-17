@@ -1,0 +1,29 @@
+# OPTIONNEL — nécessite un CNI qui applique les NetworkPolicy
+# (kindnet, le CNI par défaut de kind, les applique depuis kind 0.24).
+# Appliquer manuellement : kubectl apply -f k8s/optional/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: petite-api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Seul le port HTTP de l'API est joignable.
+    - ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # DNS uniquement : l'API n'a besoin d'aucun accès sortant.
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

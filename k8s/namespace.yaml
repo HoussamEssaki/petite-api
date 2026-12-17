@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+    # Pod Security Standards : le profil le plus strict.
+    # Le Deployment ci-dessous est conforme (non-root, seccomp,
+    # capabilities supprimées, pas d'élévation de privilèges).
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

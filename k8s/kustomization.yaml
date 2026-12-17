@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Tout appliquer en une commande : kubectl apply -k k8s/
+namespace: petite-api
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - poddisruptionbudget.yaml
+# Extras optionnels (non appliqués par défaut) dans k8s/optional/ :
+# ingress (contrôleur requis), hpa (metrics-server requis),
+# networkpolicy (CNI qui l'applique requis, ex. Calico/Cilium).
+# Le nom porte une empreinte du contenu : modifier une valeur redémarre les pods.
+# Configuration non sensible uniquement.
+configMapGenerator:
+  - name: petite-api-config
+    literals:
+      - APP_ENV=production
+      - LOG_LEVEL=INFO

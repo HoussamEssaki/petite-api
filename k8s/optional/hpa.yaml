@@ -1,0 +1,24 @@
+# OPTIONNEL — nécessite metrics-server dans le cluster.
+# Appliquer manuellement : kubectl apply -f k8s/optional/hpa.yaml
+# L'API étant sans état, la montée en charge horizontale est sûre.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: petite-api
+  namespace: petite-api
+  labels:
+    app.kubernetes.io/name: petite-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: petite-api
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
