@@ -8,7 +8,7 @@
 # ---------------------------------------------------------------------------
 
 # --- Étape 1 : construction des dépendances ---
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
@@ -20,7 +20,7 @@ RUN python -m venv /opt/venv \
  && /opt/venv/bin/pip uninstall -y pip
 
 # --- Étape 2 : image d'exécution ---
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 LABEL org.opencontainers.image.title="petite-api" \
       org.opencontainers.image.description="Petite API HTTP sans état, conteneurisée non-root, testée en CI et déployée sur Kubernetes" \
